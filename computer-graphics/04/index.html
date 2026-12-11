@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Занятие 4. Коэн–Сазерленд</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Занятие 4. Отсечение отрезков алгоритмом Коэна–Сазерленда</h1>
+  <div class="controls">
+    <div class="field"><label>xmin</label><input type="number" id="xmin" value="8"></div>
+    <div class="field"><label>ymin</label><input type="number" id="ymin" value="6"></div>
+    <div class="field"><label>xmax</label><input type="number" id="xmax" value="28"></div>
+    <div class="field"><label>ymax</label><input type="number" id="ymax" value="20"></div>
+    <div class="field"><label>x1</label><input type="number" id="x1" value="2"></div>
+    <div class="field"><label>y1</label><input type="number" id="y1" value="12"></div>
+    <div class="field"><label>x2</label><input type="number" id="x2" value="35"></div>
+    <div class="field"><label>y2</label><input type="number" id="y2" value="14"></div>
+    <button id="drawBtn">Построить</button>
+    <button id="randomBtn">Случайные</button>
+  </div>
+  <canvas id="canvas" width="480" height="360"></canvas>
+  <div id="info"></div>
+  <script src="app.js"></script>
+</body>
+</html>
