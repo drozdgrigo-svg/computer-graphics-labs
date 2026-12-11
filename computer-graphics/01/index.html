@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Занятие 1. Растровая графика и алгоритм ЦДА</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #f5f7fa;
+      color: #1a1a1a;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    input[type="number"] {
+      width: 72px;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      padding: 8px 16px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #canvas {
+      display: block;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    table {
+      margin-top: 20px;
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #f0f4f8;
+    }
+  </style>
+</head>
+<body>
+  <h1>Занятие 1. Растровая графика, пиксели и алгоритм ЦДА</h1>
+
+  <div class="controls">
+    <div class="field">
+      <label for="x1">x1</label>
+      <input type="number" id="x1" value="2">
+    </div>
+    <div class="field">
+      <label for="y1">y1</label>
+      <input type="number" id="y1" value="2">
+    </div>
+    <div class="field">
+      <label for="x2">x2</label>
+      <input type="number" id="x2" value="20">
+    </div>
+    <div class="field">
+      <label for="y2">y2</label>
+      <input type="number" id="y2" value="8">
+    </div>
+    <button id="drawBtn">Построить</button>
+  </div>
+
+  <canvas id="canvas" width="480" height="360"></canvas>
+
+  <table id="stepsTable">
+    <thead>
+      <tr>
+        <th>шаг</th>
+        <th>x до округления</th>
+        <th>y до округления</th>
+        <th>пиксель x</th>
+        <th>пиксель y</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const LOGIC_W = 40;
+    const LOGIC_H = 30;
+    const SCALE = 12;
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const tbody = document.querySelector('#stepsTable tbody');
+
+    function putPixel(x, y, color = '#111') {
+      if (x < 0 || y < 0 || x >= LOGIC_W || y >= LOGIC_H) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#e8e8e8';
+      for (let x = 0; x <= LOGIC_W; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * SCALE, 0);
+        ctx.lineTo(x * SCALE, LOGIC_H * SCALE);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= LOGIC_H; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * SCALE);
+        ctx.lineTo(LOGIC_W * SCALE, y * SCALE);
+        ctx.stroke();
+      }
+    }
+
+    function lineDDA(x1, y1, x2, y2) {
+      const stepsLog = [];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const steps = Math.max(Math.abs(dx), Math.abs(dy));
+
+      if (steps === 0) {
+        putPixel(x1, y1);
+        stepsLog.push({ i: 0, x: x1, y: y1, px: x1, py: y1 });
+        return stepsLog;
+      }
+
+      const xStep = dx / steps;
+      const yStep = dy / steps;
+
+      let x = x1;
+      let y = y1;
+
+      for (let i = 0; i <= steps; i++) {
+        const px = Math.round(x);
+        const py = Math.round(y);
+        putPixel(px, py);
+        stepsLog.push({ i, x, y, px, py });
+        x += xStep;
+        y += yStep;
+      }
+      return stepsLog;
+    }
+
+    function renderTable(log) {
+      tbody.innerHTML = '';
+      for (const row of log) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.i}</td>
+          <td>${row.x.toFixed(3)}</td>
+          <td>${row.y.toFixed(3)}</td>
+          <td>${row.px}</td>
+          <td>${row.py}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function draw() {
+      const x1 = Number(document.getElementById('x1').value);
+      const y1 = Number(document.getElementById('y1').value);
+      const x2 = Number(document.getElementById('x2').value);
+      const y2 = Number(document.getElementById('y2').value);
+      clearCanvas();
+      const log = lineDDA(x1, y1, x2, y2);
+      renderTable(log);
+    }
+
+    document.getElementById('drawBtn').addEventListener('click', draw);
+    draw();
+  </script>
+</body>
+</html>
