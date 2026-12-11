@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Занятие 2. Алгоритм Брезенхема для отрезка</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 24px; background: #f5f7fa; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; margin-bottom: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; padding: 16px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.85rem; color: #555; }
+    input[type="number"], select { width: 80px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 8px 14px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #canvas { display: block; background: #fff; border: 1px solid #ddd; border-radius: 4px; image-rendering: pixelated; }
+    table { margin-top: 16px; border-collapse: collapse; width: 100%; background: #fff; font-size: 0.85rem; }
+    th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+    th { background: #f0f4f8; }
+    .info { margin-top: 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Занятие 2. Алгоритм Брезенхема для отрезка</h1>
+  <div class="controls">
+    <div class="field"><label>x1</label><input type="number" id="x1" value="2"></div>
+    <div class="field"><label>y1</label><input type="number" id="y1" value="2"></div>
+    <div class="field"><label>x2</label><input type="number" id="x2" value="20"></div>
+    <div class="field"><label>y2</label><input type="number" id="y2" value="8"></div>
+    <div class="field"><label>Алгоритм</label>
+      <select id="algo"><option value="dda">ЦДА</option><option value="bresenham" selected>Брезенхем</option></select>
+    </div>
+    <button id="drawBtn">Построить</button>
+    <button id="benchBtn">Замер времени</button>
+  </div>
+  <canvas id="canvas" width="480" height="360"></canvas>
+  <div class="info" id="info"></div>
+  <table id="stepsTable"><thead><tr><th>шаг</th><th>x</th><th>y</th><th>error</th><th>error2</th><th>Δx</th><th>Δy</th></tr></thead><tbody></tbody></table>
+  <script>
+    const LOGIC_W = 40, LOGIC_H = 30, SCALE = 12;
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const tbody = document.querySelector('#stepsTable tbody');
+
+    function putPixel(x, y, color = '#111') {
+      if (x < 0 || y < 0 || x >= LOGIC_W || y >= LOGIC_H) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#e8e8e8';
+      for (let x = 0; x <= LOGIC_W; x++) { ctx.beginPath(); ctx.moveTo(x * SCALE, 0); ctx.lineTo(x * SCALE, LOGIC_H * SCALE); ctx.stroke(); }
+      for (let y = 0; y <= LOGIC_H; y++) { ctx.beginPath(); ctx.moveTo(0, y * SCALE); ctx.lineTo(LOGIC_W * SCALE, y * SCALE); ctx.stroke(); }
+    }
+
+    function lineDDA(x1, y1, x2, y2) {
+      const pixels = [];
+      const dx = x2 - x1, dy = y2 - y1;
+      const steps = Math.max(Math.abs(dx), Math.abs(dy));
+      if (steps === 0) { putPixel(x1, y1); pixels.push([x1, y1]); return pixels; }
+      const xStep = dx / steps, yStep = dy / steps;
+      let x = x1, y = y1;
+      for (let i = 0; i <= steps; i++) {
+        const px = Math.round(x), py = Math.round(y);
+        putPixel(px, py);
+        pixels.push([px, py]);
+        x += xStep; y += yStep;
+      }
+      return pixels;
+    }
+
+    function lineBresenham(x1, y1, x2, y2) {
+      const pixels = [];
+      const log = [];
+      let x = x1, y = y1;
+      const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+      const sx = x1 < x2 ? 1 : -1;
+      const sy = y1 < y2 ? 1 : -1;
+      let error = dx - dy;
+      let i = 0;
+      while (true) {
+        putPixel(x, y);
+        pixels.push([x, y]);
+        const error2 = 2 * error;
+        let chx = 0, chy = 0;
+        if (error2 > -dy) { error -= dy; x += sx; chx = 1; }
+        if (error2 < dx) { error += dx; y += sy; chy = 1; }
+        log.push({ i, x: x - sx * chx, y: y - sy * chy, error, error2, chx, chy });
+        if (x === x2 && y === y2) break;
+        if (i++ > 10000) break;
+      }
+      return { pixels, log };
+    }
+
+    function renderTable(log) {
+      tbody.innerHTML = '';
+      for (const row of log) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${row.i}</td><td>${row.x}</td><td>${row.y}</td><td>${row.error}</td><td>${row.error2}</td><td>${row.chx}</td><td>${row.chy}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function draw() {
+      const x1 = +document.getElementById('x1').value;
+      const y1 = +document.getElementById('y1').value;
+      const x2 = +document.getElementById('x2').value;
+      const y2 = +document.getElementById('y2').value;
+      const algo = document.getElementById('algo').value;
+      clearCanvas();
+      if (algo === 'dda') {
+        lineDDA(x1, y1, x2, y2);
+        tbody.innerHTML = '';
+        document.getElementById('info').textContent = 'ЦДА';
+      } else {
+        const { pixels, log } = lineBresenham(x1, y1, x2, y2);
+        renderTable(log);
+        document.getElementById('info').textContent = 'Брезенхем, пикселей: ' + pixels.length;
+      }
+    }
+
+    function runBenchmark() {
+      const N = 10000;
+      let t0 = performance.now();
+      for (let i = 0; i < N; i++) lineDDA(2, 2, 30, 20);
+      const tDDA = performance.now() - t0;
+      t0 = performance.now();
+      for (let i = 0; i < N; i++) lineBresenham(2, 2, 30, 20);
+      const tBres = performance.now() - t0;
+      document.getElementById('info').textContent = `DDA: ${tDDA.toFixed(1)} ms, Bresenham: ${tBres.toFixed(1)} ms (${N} отрезков)`;
+    }
+
+    document.getElementById('drawBtn').addEventListener('click', draw);
+    document.getElementById('benchBtn').addEventListener('click', runBenchmark);
+    draw();
+  </script>
+</body>
+</html>
