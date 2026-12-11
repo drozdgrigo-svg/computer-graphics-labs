@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Занятие 3. Алгоритм средней точки для окружности</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 24px; background: #f5f7fa; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; margin-bottom: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; padding: 16px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.85rem; color: #555; }
+    input[type="number"] { width: 70px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 8px 14px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #canvas { display: block; background: #fff; border: 1px solid #ddd; border-radius: 4px; image-rendering: pixelated; }
+    table { margin-top: 16px; border-collapse: collapse; width: 100%; background: #fff; font-size: 0.85rem; }
+    th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: center; }
+    th { background: #f0f4f8; }
+  </style>
+</head>
+<body>
+  <h1>Занятие 3. Растеризация окружности: алгоритм средней точки</h1>
+  <div class="controls">
+    <div class="field"><label>cx</label><input type="number" id="cx" value="20"></div>
+    <div class="field"><label>cy</label><input type="number" id="cy" value="15"></div>
+    <div class="field"><label>r</label><input type="number" id="r" value="10"></div>
+    <button id="drawBtn">Построить</button>
+    <button id="clearBtn">Очистить</button>
+  </div>
+  <canvas id="canvas" width="480" height="360"></canvas>
+  <table id="stepsTable"><thead><tr><th>шаг</th><th>x</th><th>y</th><th>d до</th><th>вариант</th><th>d после</th></tr></thead><tbody></tbody></table>
+  <script>
+    const LOGIC_W = 40, LOGIC_H = 30, SCALE = 12;
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const tbody = document.querySelector('#stepsTable tbody');
+
+    function putPixel(x, y, color = '#111') {
+      if (x < 0 || y < 0 || x >= LOGIC_W || y >= LOGIC_H) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#e8e8e8';
+      for (let x = 0; x <= LOGIC_W; x++) { ctx.beginPath(); ctx.moveTo(x * SCALE, 0); ctx.lineTo(x * SCALE, LOGIC_H * SCALE); ctx.stroke(); }
+      for (let y = 0; y <= LOGIC_H; y++) { ctx.beginPath(); ctx.moveTo(0, y * SCALE); ctx.lineTo(LOGIC_W * SCALE, y * SCALE); ctx.stroke(); }
+    }
+
+    function plot8(cx, cy, x, y) {
+      putPixel(cx + x, cy + y);
+      putPixel(cx - x, cy + y);
+      putPixel(cx + x, cy - y);
+      putPixel(cx - x, cy - y);
+      putPixel(cx + y, cy + x);
+      putPixel(cx - y, cy + x);
+      putPixel(cx + y, cy - x);
+      putPixel(cx - y, cy - x);
+    }
+
+    function circleMidpoint(cx, cy, r) {
+      let x = 0, y = r;
+      let d = 1 - r;
+      const log = [];
+      let step = 0;
+      plot8(cx, cy, x, y);
+      log.push({ step, x, y, dBefore: d, choice: 'start', dAfter: d });
+      while (x < y) {
+        const dBefore = d;
+        let choice;
+        if (d < 0) {
+          d += 2 * x + 3;
+          choice = 'E';
+        } else {
+          d += 2 * (x - y) + 5;
+          y--;
+          choice = 'SE';
+        }
+        x++;
+        plot8(cx, cy, x, y);
+        log.push({ step: ++step, x, y, dBefore, choice, dAfter: d });
+      }
+      return log;
+    }
+
+    function renderTable(log) {
+      tbody.innerHTML = '';
+      for (const row of log) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${row.step}</td><td>${row.x}</td><td>${row.y}</td><td>${row.dBefore}</td><td>${row.choice}</td><td>${row.dAfter}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function draw() {
+      const cx = +document.getElementById('cx').value;
+      const cy = +document.getElementById('cy').value;
+      const r = +document.getElementById('r').value;
+      clearCanvas();
+      const log = circleMidpoint(cx, cy, r);
+      renderTable(log);
+    }
+
+    document.getElementById('drawBtn').addEventListener('click', draw);
+    document.getElementById('clearBtn').addEventListener('click', () => { clearCanvas(); tbody.innerHTML = ''; });
+    draw();
+  </script>
+</body>
+</html>
