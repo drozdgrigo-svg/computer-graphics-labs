@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Занятие 5. Заполнение</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Занятие 5. Заполнение областей и многоугольников</h1>
+  <div class="controls">
+    <div class="field"><label>Фигура</label>
+      <select id="preset">
+        <option value="rect">Прямоугольник</option>
+        <option value="tri">Треугольник</option>
+        <option value="pent">Пятиугольник</option>
+        <option value="concave">Невыпуклый</option>
+      </select>
+    </div>
+    <button id="floodBtn">Flood Fill</button>
+    <button id="scanBtn">Scanline</button>
+    <button id="clearBtn">Очистить</button>
+  </div>
+  <canvas id="canvas" width="480" height="360"></canvas>
+  <div class="info" id="info">Кликните внутри контура для Flood Fill</div>
+  <script src="app.js"></script>
+</body>
+</html>
