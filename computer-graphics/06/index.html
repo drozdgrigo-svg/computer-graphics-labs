@@ -8,28 +8,44 @@
 </head>
 <body>
   <h1>Занятие 6. Отсечение многоугольников: алгоритм Сазерленда–Ходжмана</h1>
+  <p class="subtitle">Клик по сетке добавляет вершину. Пресеты — готовые тесты.</p>
 
   <div class="controls">
-    <div class="field">
-      <label>Пресет</label>
-      <select id="preset">
-        <option value="all4">Все четыре</option>
-        <option value="inside">Внутри</option>
-        <option value="outside">Снаружи</option>
-        <option value="one">Одна граница</option>
-        <option value="two">Две границы</option>
-        <option value="vertex">Вершина на границе</option>
-        <option value="edge">Ребро вдоль границы</option>
-        <option value="concave">Невыпуклый</option>
-      </select>
+    <div class="preset-btns">
+      <button data-preset="all4">Все четыре</button>
+      <button data-preset="inside">Внутри</button>
+      <button data-preset="outside">Снаружи</button>
+      <button data-preset="one">Одна граница</button>
+      <button data-preset="two">Две границы</button>
+      <button data-preset="vertex">Вершина на границе</button>
+      <button data-preset="edge">Ребро вдоль</button>
+      <button data-preset="concave">Невыпуклый</button>
     </div>
-    <button id="clipBtn">Отсечь</button>
-    <button id="resetBtn">Сброс</button>
+    <button id="clipBtn" class="success">Отсечь</button>
+    <button id="resetBtn" class="secondary">Сброс</button>
   </div>
 
-  <canvas id="canvas" width="480" height="360"></canvas>
-  <div id="info"></div>
-  <div id="stages"></div>
+  <div class="legend">
+    <div class="legend-item"><span class="swatch original"></span> Исходный</div>
+    <div class="legend-item"><span class="swatch stage"></span> Текущий этап</div>
+    <div class="legend-item"><span class="swatch window"></span> Окно</div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="side-panels">
+    <div class="panel">
+      <h2>Этапы отсечения</h2>
+      <select id="stageSelect"></select>
+      <div id="statusMsg" class="msg"></div>
+      <table>
+        <thead><tr><th>Этап</th><th>Вершин</th><th>Координаты</th></tr></thead>
+        <tbody id="stagesBody"></tbody>
+      </table>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
