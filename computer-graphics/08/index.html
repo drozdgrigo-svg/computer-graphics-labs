@@ -2,12 +2,21 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Занятие 8. 3D каркас</title>
+  <title>Занятие 8. 3D каркас и проекции</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>Занятие 8. Основы 3D-графики: матрицы 4×4 и проекции</h1>
-  <p>Откройте README.md для ответов. Полный код в локальной папке artifacts.</p>
+  <div class="controls">
+    <div class="field"><label>rx</label><input type="number" id="rx" value="20"></div>
+    <div class="field"><label>ry</label><input type="number" id="ry" value="30"></div>
+    <div class="field"><label>rz</label><input type="number" id="rz" value="0"></div>
+    <div class="field"><label>tz</label><input type="number" id="tz" value="5" step="0.5"></div>
+    <div class="field"><label>проекция</label>
+      <select id="proj"><option value="persp">Перспектива</option><option value="ortho">Орто</option></select>
+    </div>
+    <button id="drawBtn">Обновить</button>
+  </div>
   <canvas id="canvas" width="640" height="480"></canvas>
   <script src="app.js"></script>
 </body>
