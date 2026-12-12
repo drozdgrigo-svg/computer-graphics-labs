@@ -3,17 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Занятие 6. Сазерленд–Ходжман</title>
+  <title>Занятие 6. Отсечение многоугольников: Сазерленд–Ходжман</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Занятие 6. Отсечение многоугольников: Сазерленд–Ходжман</h1>
+  <h1>Занятие 6. Отсечение многоугольников: алгоритм Сазерленда–Ходжмана</h1>
+
   <div class="controls">
+    <div class="field">
+      <label>Пресет</label>
+      <select id="preset">
+        <option value="all4">Все четыре</option>
+        <option value="inside">Внутри</option>
+        <option value="outside">Снаружи</option>
+        <option value="one">Одна граница</option>
+        <option value="two">Две границы</option>
+        <option value="vertex">Вершина на границе</option>
+        <option value="edge">Ребро вдоль границы</option>
+        <option value="concave">Невыпуклый</option>
+      </select>
+    </div>
     <button id="clipBtn">Отсечь</button>
     <button id="resetBtn">Сброс</button>
   </div>
+
   <canvas id="canvas" width="480" height="360"></canvas>
   <div id="info"></div>
+  <div id="stages"></div>
+
   <script src="app.js"></script>
 </body>
 </html>
